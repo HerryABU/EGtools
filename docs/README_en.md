@@ -336,15 +336,15 @@ It targets **CAD isometric PDFs** and works best when the text is **copyable vec
 
 | Item | Value |
 | --- | --- |
-| Installer / release version | **4.4.0** |
-| CLI kernel self-reported version (`EGpdf2excel --version`) | 4.4.0 |
-| GUI self-reported version (`EGtoolsFrontend --version`) | 4.4.0 (Release) |
+| Installer / release version | **4.4.1** |
+| CLI kernel self-reported version (`EGpdf2excel --version`) | 4.4.1 |
+| GUI self-reported version (`EGtoolsFrontend --version`) | 4.4.1 (Release) |
 | Author / signer | HerryABU |
 | License | **AGPL-3.0** |
 | Runtime dependencies | **None externally** — the kernels are .NET 9 **self-contained**, Qt and VC++ runtimes ship with the package |
 | Supported platforms | Windows 10 1809+ / 11 (x64, arm64), Linux x64 (deb / rpm) |
 
-> ✅ Since 4.4.0 all three version numbers are unified at **4.4.0**: installer/release artefacts, kernel assemblies, and GUI.
+> ✅ Since 4.4.0 all three version numbers stay in sync (currently **4.4.1**): installer/release artefacts, kernel assemblies, and GUI.
 
 ---
 

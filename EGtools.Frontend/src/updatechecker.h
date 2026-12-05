@@ -5,7 +5,7 @@
 #include <QNetworkReply>
 
 // 应用版本集中定义（main.cpp 与检查更新共用，避免两处硬编码再次漂移）。
-#define EGTOOLS_APP_VERSION "4.4.0"
+#define EGTOOLS_APP_VERSION "4.4.1"
 // GitHub 公开 Release API：取最新版元数据（tag_name / html_url / published_at）。
 #define EGTOOLS_RELEASES_API "https://api.github.com/repos/HerryABU/EGtools/releases/latest"
 #define EGTOOLS_RELEASES_PAGE "https://github.com/HerryABU/EGtools/releases/latest"
