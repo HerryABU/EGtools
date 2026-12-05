@@ -4,6 +4,7 @@
 #include "pdfcanvas.h"
 #include "pdfrender.h"
 #include "manualdialog.h"
+#include "updatechecker.h"
 #include "homepage.h"
 #include "schemes.h"
 #include "schemepage.h"
@@ -58,6 +59,8 @@
 #include <QTemporaryDir>
 #include <QTextEdit>
 #include <QToolBar>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QVBoxLayout>
 
 MainWindow::MainWindow(const QString& cliDir, QWidget* parent) : QMainWindow(parent)
@@ -356,6 +359,9 @@ void MainWindow::buildUi()
 
     auto* mHelp = menuBar()->addMenu(QStringLiteral("帮助(&H)"));    auto* manualA = mHelp->addAction(QStringLiteral("使用说明书(&M)"));    manualA->setShortcut(QKeySequence::HelpContents); // F1
     connect(manualA, &QAction::triggered, this, &MainWindow::onManual);
+    mHelp->addSeparator();
+    auto* updateA = mHelp->addAction(QStringLiteral("检查更新(&U)"));
+    connect(updateA, &QAction::triggered, this, &MainWindow::onCheckUpdate);
     mHelp->addSeparator();
     auto* aboutA = mHelp->addAction(QStringLiteral("关于(&A)"));
     connect(aboutA, &QAction::triggered, this, &MainWindow::onAbout);
@@ -1825,8 +1831,40 @@ void MainWindow::onAbout()
                        "<p><b>工程图纸材料表提取与对比工具集</b></p>"
                        "<p>Qt 6 图形前端 + .NET 命令行内核（三层架构）。<br>"
                        "前端只做交互与编排，PDF / Excel 处理全部由 CLI 内核完成。</p>"
-                       "<p>版本 4.4.0<br>许可证 AGPL-3.0<br>版权 © 2026 HerryABU</p>"
+                       "<p>版本 " EGTOOLS_APP_VERSION "<br>许可证 AGPL-3.0<br>版权 © 2026 HerryABU</p>"
                        "<p>点击菜单「帮助 → 使用说明书」查看完整说明。</p>"));
+}
+
+void MainWindow::onCheckUpdate()
+{
+    if (!m_updateChecker) {
+        m_updateChecker = new UpdateChecker(this);
+        connect(m_updateChecker, &UpdateChecker::finished,
+                this, &MainWindow::onUpdateResult);
+    }
+    statusBar()->showMessage(QStringLiteral("正在检查更新（GitHub Releases）…"), 5000);
+    m_updateChecker->check();
+}
+
+void MainWindow::onUpdateResult(bool ok, bool newer, const QString& latest,
+                                const QString& url, const QString& message)
+{
+    if (!ok) {
+        // 网络失败只走状态栏，不弹模态框打断用户（离线是常态）
+        statusBar()->showMessage(message, 10000);
+        log(message);
+        return;
+    }
+    if (!newer) {
+        QMessageBox::information(this, QStringLiteral("检查更新"), message);
+        return;
+    }
+    QMessageBox::StandardButton btn = QMessageBox::question(
+        this, QStringLiteral("发现新版本"), message,
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (btn == QMessageBox::Yes && !url.isEmpty()) {
+        QDesktopServices::openUrl(QUrl(url));
+    }
 }
 
 // ---------------------------------------------------------------- schemes

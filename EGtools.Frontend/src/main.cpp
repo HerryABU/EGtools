@@ -11,6 +11,7 @@
 #include "selftest.h"
 #include "pdfrender.h"
 #include "theme.h"
+#include "updatechecker.h"   // EGTOOLS_APP_VERSION：与检查更新共用版本常量
 #ifdef EGTOOLS_WIN32
 #include <windows.h>
 #endif
@@ -46,7 +47,7 @@ int main(int argc, char** argv)
          wantContTest = false, wantBatchTest = false, wantLayout = false,
          wantPaintTest = false, wantUiPaintTest = false, wantShot = false,
          wantDiffUiTest = false, wantPanelsTest = false, wantThemeTest = false,
-         wantVectorTest = false;
+         wantVectorTest = false, wantUpdateTest = false;
     for (int i = 1; i < argc; ++i) {
         if (qstrcmp(argv[i], "--selftest") == 0) wantSelfTest = true;
         else if (qstrcmp(argv[i], "--test-math") == 0) wantMathTest = true;
@@ -61,12 +62,14 @@ int main(int argc, char** argv)
         else if (qstrcmp(argv[i], "--test-panels") == 0) wantPanelsTest = true;
         else if (qstrcmp(argv[i], "--test-theme") == 0) wantThemeTest = true;
         else if (qstrcmp(argv[i], "--test-vector") == 0) wantVectorTest = true;
+        else if (qstrcmp(argv[i], "--test-update") == 0) wantUpdateTest = true;
         else if (qstrcmp(argv[i], "--out") == 0 && i + 1 < argc) shotOut = QString::fromLocal8Bit(argv[++i]);
     }
     const bool anyTestMode = wantSelfTest || wantMathTest || wantRenderTest
                              || wantContTest || wantBatchTest || wantLayout
                              || wantPaintTest || wantUiPaintTest || wantShot
-                             || wantDiffUiTest || wantPanelsTest || wantThemeTest || wantVectorTest;
+                             || wantDiffUiTest || wantPanelsTest || wantThemeTest || wantVectorTest
+                             || wantUpdateTest;
 
 #ifdef EGTOOLS_WIN32
     // 只有测试模式需要 stdout；正常 GUI 模式什么都不做（GUI 子系统本来就没有控制台）。
@@ -100,9 +103,9 @@ int main(int argc, char** argv)
     // 版本里带上构建配置：`EGtoolsFrontend.exe --version` 即可自证是 Release 还是 Debug。
 #ifdef EGTOOLS_BUILD_CONFIG
     QCoreApplication::setApplicationVersion(
-        QStringLiteral("4.4.0 (%1)").arg(QStringLiteral(EGTOOLS_BUILD_CONFIG)));
+        QStringLiteral(EGTOOLS_APP_VERSION " (%1)").arg(QStringLiteral(EGTOOLS_BUILD_CONFIG)));
 #else
-    QCoreApplication::setApplicationVersion(QStringLiteral("4.4.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(EGTOOLS_APP_VERSION));
 #endif
     // Window / taskbar / Start-menu icon (embedded Qt resource). The EXE file
     // icon itself is embedded separately via res/app_icon.rc.
@@ -138,6 +141,8 @@ int main(int argc, char** argv)
     QCommandLineOption optVector(QStringLiteral("test-vector"),
         QStringLiteral("Self-test the vector preview: device-resolution redraw, sharpness vs the old "
                        "bitmap path, and that the canvas is neither black nor blank."));
+    QCommandLineOption optUpdate(QStringLiteral("test-update"),
+        QStringLiteral("Self-test update check: semantic version compare + GitHub Releases API request."));
     QCommandLineOption optTheme(QStringLiteral("test-theme"),
         QStringLiteral("Self-test themes: light/dark must actually change rendered luminance."));
     QCommandLineOption optPanels(QStringLiteral("test-panels"),
@@ -176,6 +181,7 @@ int main(int argc, char** argv)
     parser.addOption(optPanels);
     parser.addOption(optTheme);
     parser.addOption(optVector);
+    parser.addOption(optUpdate);
     parser.addOption(optOut);
     parser.addOption(optPage);
     parser.addOption(optOpen);
@@ -200,6 +206,10 @@ int main(int argc, char** argv)
     if (parser.isSet(optVector)) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
         return runVectorRenderTest(parser.value(optCli), parser.value(optPdf));
+    }
+
+    if (parser.isSet(optUpdate)) {
+        return runUpdateTest();
     }
 
     if (parser.isSet(optTheme)) {

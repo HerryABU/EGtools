@@ -5,6 +5,7 @@
 #include <QImage>
 #include <QVector>
 #include <QThreadPool>
+#include <QPointer>
 #include <functional>
 #include <memory>
 #include "pdfview.h"
@@ -26,6 +27,7 @@ class QScrollArea;
 class QActionGroup;
 class QTabBar;
 class QToolButton;
+class UpdateChecker;
 class QGroupBox;
 class QSplitter;
 class HomePage;
@@ -91,6 +93,9 @@ public slots:
     void onExtract();
     void onManual();
     void onAbout();
+    void onCheckUpdate();
+    void onUpdateResult(bool ok, bool newer, const QString& latest,
+                        const QString& url, const QString& message);
     void onHome();
     void onWholePageExtract();
     void onSchemes();
@@ -239,4 +244,6 @@ private:
     QTextEdit*   m_jsonView = nullptr;
     QTextEdit*   m_logView = nullptr;
     QLineEdit*   m_cliEdit = nullptr;
+    // 检查更新（GitHub Releases API）；用 QPointer 防悬垂（checker 是子对象）。
+    QPointer<UpdateChecker> m_updateChecker;
 };

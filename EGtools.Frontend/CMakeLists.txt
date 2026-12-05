@@ -24,7 +24,7 @@ endif()
 
 # Pdf = Qt PDF（内置 PDFium，与 Chrome/Acrobat 同引擎）。
 # 用途：预览按**目标分辨率矢量重绘**（任意缩放都清晰），取代"渲染固定倍率位图再放大"。
-find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets Concurrent Pdf)
+find_package(Qt6 REQUIRED COMPONENTS Widgets OpenGLWidgets Concurrent Pdf Network)
 
 # GUI subsystem on purpose (WIN32_EXECUTABLE): a console-subsystem binary makes
 # Windows create a console window on launch, which for a windowed app means the
@@ -55,6 +55,8 @@ add_executable(EGtoolsFrontend
     src/selftest.cpp
     src/manualdialog.h
     src/manualdialog.cpp
+    src/updatechecker.h
+    src/updatechecker.cpp
     src/homepage.h
     src/homepage.cpp
     src/schemes.h
@@ -99,7 +101,7 @@ qt_add_resources(EGtoolsFrontend "appres"
           res/app_icon.png
 )
 
-target_link_libraries(EGtoolsFrontend PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::Concurrent Qt6::Pdf)
+target_link_libraries(EGtoolsFrontend PRIVATE Qt6::Widgets Qt6::OpenGLWidgets Qt6::Concurrent Qt6::Pdf Qt6::Network)
 
 # ---------------------------------------------------------------------------
 # PDFium 渲染探针（控制台；无 GUI，沙箱可跑）
@@ -254,14 +256,14 @@ if(UNIX AND NOT APPLE)
     # 这是 Ubuntu 24.04 上的实测结果，其它发行版请用 build_linux.sh 生成。
     if(NOT DEFINED CPACK_DEBIAN_PACKAGE_DEPENDS)
         set(CPACK_DEBIAN_PACKAGE_DEPENDS
-            "libc6,libgcc-s1,libstdc++6,libqt6core6t64,libqt6gui6t64,libqt6widgets6t64,libqt6openglwidgets6t64,libqt6pdf6")
+            "libc6,libgcc-s1,libstdc++6,libqt6core6t64,libqt6gui6t64,libqt6widgets6t64,libqt6network6t64,libqt6openglwidgets6t64,libqt6pdf6")
         message(WARNING
             "未提供实测的 CPACK_DEBIAN_PACKAGE_DEPENDS，使用 Ubuntu 24.04 的兜底值。"
             "换发行版请改走 build_linux.sh（它会按本机实测反推包名）。")
     endif()
     if(NOT DEFINED CPACK_RPM_PACKAGE_REQUIRES)
         set(CPACK_RPM_PACKAGE_REQUIRES
-            "libQt6Core.so.6()(64bit),libQt6Gui.so.6()(64bit),libQt6Widgets.so.6()(64bit),libQt6OpenGLWidgets.so.6()(64bit),libQt6Pdf.so.6()(64bit)")
+            "libQt6Core.so.6()(64bit),libQt6Gui.so.6()(64bit),libQt6Widgets.so.6()(64bit),libQt6Network.so.6()(64bit),libQt6OpenGLWidgets.so.6()(64bit),libQt6Pdf.so.6()(64bit)")
     endif()
     set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deb/postinst;${CMAKE_CURRENT_SOURCE_DIR}/packaging/deb/postrm")

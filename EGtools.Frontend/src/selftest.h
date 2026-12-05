@@ -7,6 +7,10 @@
 // PASS/FAIL line. Returns 0 on success, non-zero on failure.
 int runSelfTest(const QString& cliDir, const QString& pdfPath);
 
+// 检查更新自检：语义版本比较（纯本地）+ GitHub Releases API 真实请求。
+// 离线时网络部分只警告不算 FAIL。
+int runUpdateTest();
+
 // Pure coordinate-mapping QA: verifies the px<->pt transform (the heart of the
 // "no hard-coded coordinates" guarantee) WITHOUT spawning any child process,
 // so it runs even where QProcess is restricted.

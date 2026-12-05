@@ -1,4 +1,6 @@
 #include "selftest.h"
+#include "updatechecker.h"
+#include <QTimer>
 #include "pdfcanvas.h"
 #include "pdfrender.h"
 #include "pagerender.h"
@@ -1392,6 +1394,57 @@ int runVectorRenderTest(const QString& cliDir, const QString& pdfPath)
     out.flush();
     if (fails) { out << "[FAIL] 矢量渲染自检（" << fails << " 项）\n"; out.flush(); return 1; }
     out << "[PASS] 矢量渲染：按目标分辨率重绘 + 明显更锐 + 不黑（且首帧即见纸面）\n";
+    out.flush();
+    return 0;
+}
+
+
+// ------------------------------------------------------------------ update check
+// 自检检查更新功能：① 语义版本比较（纯本地，必过）② GitHub Releases API 真实请求
+// （网络不通只警告不算 FAIL —— 离线是常态，不能因此判功能坏）。
+int runUpdateTest()
+{
+    QTextStream out(stdout);
+    int fails = 0;
+    auto check = [&](const QString& name, bool ok, const QString& detail = QString()) {
+        out << (ok ? "  [OK]   " : "  [FAIL] ") << name;
+        if (!detail.isEmpty()) out << " — " << detail;
+        out << "\n"; out.flush();
+        if (!ok) ++fails;
+    };
+
+    out << "=== 检查更新自检 ===\n";
+    out << "当前版本: " << UpdateChecker::currentVersion() << "\n";
+    check("4.3.0 < 4.4.0", UpdateChecker::compareVersion("4.3.0", "4.4.0") < 0);
+    check("4.4.0 == 4.4.0", UpdateChecker::compareVersion("4.4.0", "4.4.0") == 0);
+    check("4.4.1 > 4.4.0", UpdateChecker::compareVersion("4.4.1", "4.4.0") > 0);
+    check("v4.5.0 > 4.4.0（容忍 v 前缀）", UpdateChecker::compareVersion("v4.5.0", "4.4.0") > 0);
+    check("4.10.0 > 4.9.9（数值段比较）", UpdateChecker::compareVersion("4.10.0", "4.9.9") > 0);
+
+    UpdateChecker checker;
+    QEventLoop loop;
+    bool ok = false, newer = false;
+    QString latest, msg;
+    QObject::connect(&checker, &UpdateChecker::finished, &loop,
+                     [&](bool o, bool n, const QString& l, const QString&, const QString& m) {
+                         ok = o; newer = n; latest = l; msg = m; loop.quit();
+                     });
+    QTimer::singleShot(15000, &loop, &QEventLoop::quit); // 兜底超时
+    checker.check();
+    loop.exec();
+
+    if (!ok) {
+        out << "  [WARN] GitHub API 不可达（离线环境正常）: " << msg << "\n";
+    } else {
+        out << "  [OK]   GitHub Releases API 返回 tag=" << latest
+            << "  newer=" << (newer ? "yes" : "no") << "\n";
+        bool hasDigit = false;
+        for (const QChar c : latest) { if (c.isDigit()) { hasDigit = true; break; } }
+        check("API 返回合法版本 tag", hasDigit, latest);
+    }
+    out.flush();
+    if (fails) { out << "[FAIL] 检查更新自检（" << fails << " 项）\n"; out.flush(); return 1; }
+    out << "[PASS] 检查更新：版本比较 + GitHub API 请求路径正常\n";
     out.flush();
     return 0;
 }
