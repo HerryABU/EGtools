@@ -350,8 +350,18 @@ It targets **CAD isometric PDFs** and works best when the text is **copyable vec
 
 ### See also
 
-- Repository README (development / build / architecture): `README.md`
-- Full Chinese manual: `docs\README_zh.md`
-- Technical article (implementation details, Chinese): `docs\CSDN_等轴测PDF材料表提取与对比.md`
+This directory (`docs\`) also contains:
+
+| File | Content |
+| --- | --- |
+| `README_zh.md` | Full Chinese manual |
+| `FEATURES.md` | Feature mechanics, UI navigation, shortcuts, region semantics |
+| `CLI.md` | Commands, options and JSON contracts for all three kernels |
+| `DEVELOPMENT.md` | Build, packaging, self-tests, environment variables, versioning |
+| `ARCHITECTURE.md` | Components, kernel fusion layer, coordinate system, source tree |
+| `TROUBLESHOOTING.md` | Common symptoms, causes and fixes |
+| `CSDN_等轴测PDF材料表提取与对比.md` | Implementation article (Chinese) |
+
+See the repository root `README.md` for the overview and documentation index.
 
 Copyright © 2026 HerryABU. Released under the **GNU Affero General Public License v3.0**.

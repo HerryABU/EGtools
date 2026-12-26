@@ -350,8 +350,18 @@ Windows 命令行默认代码页可能不是 UTF-8。在 `cmd` 里先执行 `chc
 
 ### 附：相关文档
 
-- 仓库根 README（开发 / 构建 / 架构）：`README.md`
-- 精简英文说明：`docs\README_en.md`
-- 技术文章（实现细节）：`docs\CSDN_等轴测PDF材料表提取与对比.md`
+本目录（`docs\`）内还包含：
+
+| 文件 | 内容 |
+| --- | --- |
+| `README_en.md` | 英文使用说明书 |
+| `FEATURES.md` | 功能机制、界面导航、快捷键、框选语义 |
+| `CLI.md` | 三个内核的全部命令、选项、JSON 契约 |
+| `DEVELOPMENT.md` | 构建、打包、自检、环境变量、版本号 |
+| `ARCHITECTURE.md` | 组件一览、内核调用融合层、坐标系、目录树 |
+| `TROUBLESHOOTING.md` | 常见现象的原因与处理 |
+| `CSDN_等轴测PDF材料表提取与对比.md` | 实现细节技术文章 |
+
+仓库根 `README.md` 提供总览与文档导航。
 
 版权 © 2026 HerryABU。本项目以 **GNU Affero General Public License v3.0** 开源。
