@@ -77,6 +77,8 @@ add_executable(EGtoolsFrontend
     src/theme.cpp
     src/charsegmentpanel.h
     src/charsegmentpanel.cpp
+    src/components/engineeringnotice.h
+    src/components/engineeringnotice.cpp
     src/panels.h
     src/types.h
     res/app_icon.rc

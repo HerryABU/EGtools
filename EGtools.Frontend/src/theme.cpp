@@ -32,6 +32,7 @@ struct Palette
     const char* success;
     const char* danger;
     const char* warning;
+    const char* warningBg;     // 警告条底色（浅琥珀 / 深琥珀，深浅主题都不刺眼）
     const char* inputBg;       // 输入控件底
     const char* headerBg;      // 表头/面板标题栏/次级表面
     const char* selBg;         // 选中/悬停的浅色底
@@ -50,6 +51,7 @@ const Palette kLight = {
     "#18813f",  // success
     "#c0392b",  // danger
     "#8a6a00",  // warning
+    "#fff8e1",  // warningBg
     "#ffffff",  // inputBg
     "#f6f8fb",  // headerBg
     "#e3ecf8",  // selBg
@@ -68,6 +70,7 @@ const Palette kDark = {
     "#3fbf7f",  // success
     "#e5645b",  // danger
     "#e0b04a",  // warning
+    "#3a3118",  // warningBg
     "#2b313a",  // inputBg
     "#2a3038",  // headerBg
     "#2c3d52",  // selBg
@@ -266,6 +269,12 @@ QLabel#cmdGroup { color: %(textMuted)s; font-size: 11px; }
 QFrame#cmdSep { background: %(border)s; border: none; }
 QLabel#recogBar { background: %(headerBg)s; border: 1px solid %(warning)s;
                   border-radius: 4px; padding: 4px 8px; color: %(text)s; }
+/* 常驻工程纪律警告条：琥珀底 + 左侧粗边，不占强调色（强调色只留给主操作/选中） */
+QFrame#engineeringNotice { background: %(warningBg)s; border: 1px solid %(warning)s;
+                           border-left: 4px solid %(warning)s; border-radius: 4px; }
+QLabel#engineeringNoticeIcon { color: %(warning)s; font-size: 16px; font-weight: 700; }
+QLabel#engineeringNoticeTitle { color: %(warning)s; font-size: 12px; font-weight: 600; }
+QLabel#engineeringNoticeBody { color: %(text)s; font-size: 11px; }
 QLabel#sectionTitle { color: %(accent)s; font-weight: 600; }
 QLabel#mutedHint { color: %(textMuted)s; }
 QLabel#pageBadge { color: %(text)s; font-weight: 600; }
@@ -317,6 +326,7 @@ QLabel#homeStep { background: %(headerBg)s; border: 1px solid %(border)s; border
         .replace(QStringLiteral("%(success)s"), QLatin1String(p.success))
         .replace(QStringLiteral("%(danger)s"), QLatin1String(p.danger))
         .replace(QStringLiteral("%(warning)s"), QLatin1String(p.warning))
+        .replace(QStringLiteral("%(warningBg)s"), QLatin1String(p.warningBg))
         .replace(QStringLiteral("%(inputBg)s"), QLatin1String(p.inputBg))
         .replace(QStringLiteral("%(headerBg)s"), QLatin1String(p.headerBg))
         .replace(QStringLiteral("%(selBg)s"), QLatin1String(p.selBg));

@@ -16,6 +16,7 @@
 #include "panels.h"
 #include "theme.h"
 #include "charsegmentpanel.h"
+#include "components/engineeringnotice.h"
 
 #include <QApplication>
 #include <QSizePolicy>
@@ -861,6 +862,16 @@ void MainWindow::buildUi()
     centralLay->setSpacing(0);
     centralLay->addWidget(m_topNav);
     centralLay->addWidget(bodyRow, 1);
+
+    // 常驻工程纪律警告条：所有页面共享一份，跑完软件必须人工复核是行业规范。
+    // 包一层留 8px 节奏的上下留白；水平 Ignored 保证长文案不会撑大窗口最小宽度。
+    auto* noticeWrap = new QWidget();
+    auto* noticeLay = new QVBoxLayout(noticeWrap);
+    noticeLay->setContentsMargins(12, 6, 12, 6);
+    noticeLay->setSpacing(0);
+    noticeLay->addWidget(egtools::makeEngineeringNotice(noticeWrap));
+    centralLay->addWidget(noticeWrap);
+
     setCentralWidget(central);
     m_sidePane = sidePane;
 

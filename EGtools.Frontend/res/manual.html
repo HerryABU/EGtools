@@ -15,6 +15,9 @@
   th, td { border:1px solid #c8ccd4; padding:6px 9px; text-align:left; vertical-align:top; }
   th { background:#eef3fa; }
   .note { background:#fff8e1; border-left:4px solid #f0a500; padding:8px 12px; margin:12px 0; }
+  .warning { background:#fff3cd; border:1px solid #e0a800; border-left:5px solid #c77f00;
+             padding:10px 14px; margin:14px 0; }
+  .warning b { color:#8a5a00; }
   .arch { background:#eef7ee; border-left:4px solid #2e7d32; padding:8px 12px; margin:12px 0; }
   ul,ol { margin:8px 0 8px 22px; }
 </style>
@@ -24,6 +27,13 @@
 <h1>EGtools 使用说明书</h1>
 <p><b>工程图纸材料表提取与对比工具集</b> · 面向 CAD 等轴测（isometric）PDF 图纸与管道材料表（Excel）。<br>
 版权 © 2026 HerryABU · 许可证 AGPL-3.0</p>
+
+<div class="warning">
+<b>⚠ 工程纪律 · 软件跑完，工程师必须自己再检查一遍：</b>
+EGtools 是工程辅助软件，不是签字软件；它替你省掉 80%+ 的机械翻图、抄表、复制粘贴时间，
+但<b>人工复核是行业规范，不能偷懒</b>。请回原始图纸逐项核对提取值与差异清单，
+<b>人工才是最终判别</b>；切勿把自动输出直接拿去下料、采购或施工，以免造成工程事故。
+</div>
 
 <div class="arch">
 <b>三层架构。</b>本 Qt 应用只是<b>交互壳</b>：负责显示页面、框选、坐标转换与流程编排；<b>所有 PDF / Excel 的实际处理都由独立的 .NET 命令行内核完成</b>，前后端通过 JSON / 文件契约通信。这样内核可独立批量使用，界面也可单独替换。
