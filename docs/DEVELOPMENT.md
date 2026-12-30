@@ -164,8 +164,8 @@ cd EGtools.Frontend
 
 | 位置 | 当前值 |
 | --- | --- |
-| 安装包 / CPack / Linux 包 | **4.4.1** |
-| 三个 CLI 内核自报（`EGpdf2excel --version`） | 4.4.1 |
-| Qt 前端自报（`EGtoolsFrontend.exe --version`） | 4.4.1 (Release) |
+| 安装包 / CPack / Linux 包 | **4.4.2** |
+| 三个 CLI 内核自报（`EGpdf2excel --version`） | 4.4.2 |
+| Qt 前端自报（`EGtoolsFrontend.exe --version`） | 4.4.2 (Release) |
 
-> ✅ 自 4.4.0 起三处版本保持统一（当前 **4.4.1**）：安装包/CPack、.NET 内核程序集、Qt 前端。升级时同步：`build_installer.iss` 的 `MyAppVersion`、`build_all.ps1` 末尾产物名、`build_linux.sh` 的 `EGTOOLS_VERSION`、`EGtools.Frontend/CMakeLists.txt` 的 `CPACK_PACKAGE_VERSION`、各 `.csproj` 的 `Version`/`FileVersion`，以及 `EGtools.Frontend/src` 里的前端版本字符串。
+> ✅ 自 4.4.0 起三处版本保持统一（当前 **4.4.2**）：安装包/CPack、.NET 内核程序集、Qt 前端。升级时同步：`build_installer.iss` 的 `MyAppVersion`、`build_all.ps1` 末尾产物名、`build_linux.sh` 的 `EGTOOLS_VERSION`、`EGtools.Frontend/CMakeLists.txt` 的 `CPACK_PACKAGE_VERSION`、各 `.csproj` 的 `Version`/`FileVersion`，以及 `EGtools.Frontend/src` 里的前端版本字符串。
