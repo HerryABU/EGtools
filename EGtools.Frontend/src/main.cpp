@@ -145,6 +145,8 @@ int main(int argc, char** argv)
         QStringLiteral("Self-test update check: semantic version compare + GitHub Releases API request."));
     QCommandLineOption optTheme(QStringLiteral("test-theme"),
         QStringLiteral("Self-test themes: light/dark must actually change rendered luminance."));
+    QCommandLineOption optNotice(QStringLiteral("test-notice"),
+        QStringLiteral("Self-test the engineering-discipline warning banner (always visible, themes, layout)."));
     QCommandLineOption optPanels(QStringLiteral("test-panels"),
         QStringLiteral("Self-test panels: sidebar width presets, collapse/expand, nav hand-over."));
     QCommandLineOption optDiffUi(QStringLiteral("test-diffui"),
@@ -180,6 +182,7 @@ int main(int argc, char** argv)
     parser.addOption(optDiffUi);
     parser.addOption(optPanels);
     parser.addOption(optTheme);
+    parser.addOption(optNotice);
     parser.addOption(optVector);
     parser.addOption(optUpdate);
     parser.addOption(optOut);
@@ -215,6 +218,11 @@ int main(int argc, char** argv)
     if (parser.isSet(optTheme)) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
         return runThemeTest();
+    }
+
+    if (parser.isSet(optNotice)) {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+        return runNoticeTest();
     }
 
     if (parser.isSet(optPanels)) {

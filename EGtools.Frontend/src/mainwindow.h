@@ -65,6 +65,7 @@ public:
     // 切到「PDF 工具」页 —— `onOpen()` 会做这一步（showPage(1)），
     // 自检若只调 openPdf() 而不导航，画布其实处于隐藏页里，抓图只会得到底色。
     void     showPdfPageForTest() { showPage(PagePdf); }
+    void     showPageForTest(int index) { showPage(index); }
 
     // 侧栏状态（自检/布局审计用）：折叠与宽度预设是否真的生效，靠这几个数字核对。
     bool sidebarVisible() const { return m_sidebarVisible; }

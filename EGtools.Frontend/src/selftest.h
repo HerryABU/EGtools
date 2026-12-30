@@ -59,3 +59,6 @@ int runThemeTest();
 // 矢量渲染自检：断言"按目标分辨率重绘 / 明显更锐（含与旧内核位图路径对比）/ 不黑"，
 // 并核对 PDFium 与内核的页面 pt 尺寸一致（否则框选与词盒会整体偏移）。
 int runVectorRenderTest(const QString& cliDir, const QString& pdfPath);
+
+// 工程纪律警告条自检：常驻可见（所有页面）、文案完整、深浅主题配色生效、不撑大窗口最小宽度。
+int runNoticeTest();

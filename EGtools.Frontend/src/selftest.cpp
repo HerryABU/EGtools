@@ -24,7 +24,9 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
+#include <QFrame>
 #include <QGuiApplication>
+#include <QLabel>
 #include <QImageReader>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -1445,6 +1447,99 @@ int runUpdateTest()
     out.flush();
     if (fails) { out << "[FAIL] 检查更新自检（" << fails << " 项）\n"; out.flush(); return 1; }
     out << "[PASS] 检查更新：版本比较 + GitHub API 请求路径正常\n";
+    out.flush();
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 工程纪律警告条自检（--test-notice）
+//
+// 文案必须出现在**软件页面**且常驻：切到任何一页都看得到，深浅主题都按 Theme
+// 配色真实渲染（琥珀底），长文案也不能把窗口最小宽度顶大（水平 Ignored + wordWrap）。
+// ---------------------------------------------------------------------------
+int runNoticeTest()
+{
+    out << "=== 工程纪律警告条自检 ===\n";
+    int fails = 0;
+    auto check = [&](const QString& what, bool ok, const QString& detail = QString()) {
+        out << "  " << (ok ? "OK  " : "BAD ") << what
+            << (detail.isEmpty() ? QString() : QStringLiteral("  [%1]").arg(detail)) << "\n";
+        if (!ok) ++fails;
+    };
+
+    MainWindow w;
+    w.resize(1280, 860);
+    w.show();
+    for (int i = 0; i < 15; ++i) { QApplication::processEvents(); QThread::msleep(10); }
+
+    auto* bar = w.findChild<QFrame*>(QStringLiteral("engineeringNotice"));
+    check(QStringLiteral("主窗口存在工程纪律警告条"), bar != nullptr);
+    if (!bar) {
+        out << "[FAIL] 工程纪律警告条自检（组件缺失）\n"; out.flush(); return 1;
+    }
+
+    const QString allText = [bar] {
+        QString s;
+        for (QLabel* l : bar->findChildren<QLabel*>()) s += l->text() + QStringLiteral(" ");
+        return s;
+    }();
+    const QStringList mustHave = {
+        QStringLiteral("⚠"), QStringLiteral("工程纪律"), QStringLiteral("软件跑完"),
+        QStringLiteral("自己再检查一遍"), QStringLiteral("行业规范"), QStringLiteral("不能偷懒"),
+        QStringLiteral("80%+"), QStringLiteral("辅助"), QStringLiteral("人工才是最终判别")
+    };
+    for (const QString& kw : mustHave)
+        check(QStringLiteral("文案含「%1」").arg(kw), allText.contains(kw));
+
+    // 常驻：遍历所有页面，警告条都必须可见（不是只放在首页）
+    bool visibleEverywhere = true;
+    for (int page = 0; page < 6; ++page) {
+        w.showPageForTest(page);
+        QApplication::processEvents();
+        if (bar->isHidden()) visibleEverywhere = false;
+    }
+    check(QStringLiteral("切遍全部 6 个页面都常驻可见"), visibleEverywhere);
+    w.showPageForTest(0);
+    QApplication::processEvents();
+
+    check(QStringLiteral("水平策略为 Ignored（长文案不撑宽窗口）"),
+          bar->sizePolicy().horizontalPolicy() == QSizePolicy::Ignored);
+    check(QStringLiteral("警告条自身最小宽度受控"), bar->minimumSizeHint().width() < 400,
+          QString::number(bar->minimumSizeHint().width()));
+    check(QStringLiteral("主窗口最小宽度未被引擎文案顶大"), w.minimumSizeHint().width() < 1200,
+          QString::number(w.minimumSizeHint().width()));
+
+    // 深浅主题的琥珀警告底色都要真实落到像素上（不是写死颜色）
+    double lumLight = 0, lumDark = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        const Theme::Mode mode = (pass == 0) ? Theme::Light : Theme::Dark;
+        Theme::apply(mode);
+        QApplication::processEvents();
+        const QImage img = bar->grab().toImage();
+        double r = 0, g = 0, b = 0;
+        quint64 n = 0;
+        for (int y = 0; y < img.height(); y += 2) {
+            const QRgb* line = reinterpret_cast<const QRgb*>(img.constScanLine(y));
+            for (int x = 0; x < img.width(); x += 2) {
+                r += qRed(line[x]); g += qGreen(line[x]); b += qBlue(line[x]); ++n;
+            }
+        }
+        if (!n) { check(QStringLiteral("警告条像素可抓取"), false); break; }
+        r /= n; g /= n; b /= n;
+        const double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (pass == 0) lumLight = lum; else lumDark = lum;
+        check(QStringLiteral("%1主题下警告条呈琥珀色（R>G>B 且暖色明显）")
+              .arg(mode == Theme::Dark ? QStringLiteral("深色") : QStringLiteral("浅色")),
+              r > g && g > b && r - b > 15,
+              QStringLiteral("RGB=(%1,%2,%3)").arg(r, 0, 'f', 0).arg(g, 0, 'f', 0).arg(b, 0, 'f', 0));
+    }
+    check(QStringLiteral("深色主题下警告条明显变暗"), lumDark + 80.0 < lumLight,
+          QStringLiteral("%1 -> %2").arg(lumLight, 0, 'f', 1).arg(lumDark, 0, 'f', 1));
+
+    Theme::apply(Theme::current());
+    out.flush();
+    if (fails) { out << "[FAIL] 工程纪律警告条自检（" << fails << " 项）\n"; out.flush(); return 1; }
+    out << "[PASS] 工程纪律：常驻可见 / 文案完整 / 深浅主题配色生效 / 不撑大布局\n";
     out.flush();
     return 0;
 }
